@@ -422,13 +422,13 @@
             setTimeout(() => {
                 splash.classList.add('hidden');
                 menu.classList.remove('hidden');
-                if (window.Tutorial && window.Tutorial.refreshButtons) {
-                    window.Tutorial.refreshButtons();
-                }
                 const startB = document.getElementById('startBtn');
                 const shopB = document.getElementById('shopBtn');
                 if (startB) startB.style.display = 'block';
                 if (shopB) shopB.style.display = 'block';
+                if (window.Tutorial && window.Tutorial.refreshButtons) {
+                    try { window.Tutorial.refreshButtons(); } catch (e) {}
+                }
                 this.audioManager.playMenuMusic();
             }, 2000);
             startBtn.addEventListener('click', () => {
@@ -854,10 +854,10 @@
             this.suns.forEach(s => { if (s.parentNode) s.remove(); });
             this.suns = [];
             document.querySelectorAll('.sun, .projectile, .zombie, .explosion, .particle').forEach(el => el.remove());
-            this.createLawn();
-            this.createMowers();
-            this.renderSeedBank();
-            this.renderToolsPanel();
+            try { this.createLawn(); } catch (e) {}
+            try { this.createMowers(); } catch (e) {}
+            try { this.renderSeedBank(); } catch (e) {}
+            try { this.renderToolsPanel(); } catch (e) {}
         }
 
         stopAllTimers() {
@@ -899,13 +899,25 @@
             document.querySelectorAll('.zombie, .projectile, .sun, .explosion, .particle, .mower').forEach(el => el.remove());
             const headEls = this.dom.gameContainer.querySelectorAll('img[data-win-head]');
             headEls.forEach(el => el.remove());
-            this.resetField();
+            try { this.resetField(); } catch (e) { console.error('resetField error', e); }
             if (this.dom.lawnContainer) this.dom.lawnContainer.style.display = 'none';
             if (this.dom.topBar) this.dom.topBar.style.display = 'none';
             if (this.dom.toolsPanel) this.dom.toolsPanel.style.display = 'none';
             if (this.dom.menuOverlay) this.dom.menuOverlay.classList.remove('hidden');
+
+            const startBtn = document.getElementById('startBtn');
+            const shopBtn = document.getElementById('shopBtn');
+            const shop2Btn = document.getElementById('shop2Btn');
+            if (startBtn) startBtn.style.display = 'block';
+            if (shopBtn) shopBtn.style.display = 'block';
+            const wins = (window.Account && window.Account.data && window.Account.data.totalWins) || 0;
+            const hasEchpochmak = window.Account && window.Account.data && window.Account.data.purchasedPlants && window.Account.data.purchasedPlants.includes('echpochmak');
+            if (shop2Btn && (wins >= 3 || hasEchpochmak)) {
+                shop2Btn.style.display = 'block';
+            }
+
             if (window.Tutorial && window.Tutorial.refreshButtons) {
-                window.Tutorial.refreshButtons();
+                try { window.Tutorial.refreshButtons(); } catch (e) {}
             }
             this.audioManager.playMenuMusic();
         }
